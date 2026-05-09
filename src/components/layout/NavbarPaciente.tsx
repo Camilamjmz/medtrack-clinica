@@ -7,46 +7,23 @@
 //   - DetalleCita.tsx
 //   - DetalleTareaPaciente.tsx
 //   - PerfilPaciente.tsx
-//   - CalendarioPaciente.tsx
 //
 // Incluye:
 //   - Logo MedTrack
-//   - Links de navegación: Inicio y Calendario
 //   - Menú desplegable del usuario con:
 //       · Ver mi perfil → navega a /paciente/perfil
 //       · Cerrar sesión → pide confirmación antes de salir
 //   - Modal de confirmación de cierre de sesión
+//
+// Mismo patrón que Navbar.tsx del psicólogo para mantener consistencia.
 // ===========================
 
 import { useState, useRef, useEffect } from "react"
-import { useNavigate, useLocation } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../hooks/useAuth"
 
-// Links de navegación del paciente
-const navItems = [
-  {
-    label: "Inicio",
-    path: "/paciente/dashboard",
-    icono: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-    ),
-  },
-  {
-    label: "Mi Agenda",
-    path: "/paciente/calendario",
-    icono: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
-  },
-]
-
 export default function NavbarPaciente() {
-  const navigate            = useNavigate()
-  const location            = useLocation()
+  const navigate          = useNavigate()
   const { usuario, logout } = useAuth()
 
   // Controla si el menú desplegable está abierto
@@ -86,38 +63,12 @@ export default function NavbarPaciente() {
           <span className="font-bold text-dark text-lg">MedTrack</span>
         </div>
 
-        {/* Links de navegación — Inicio y Mi Agenda */}
-        <div className="flex items-center gap-1">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={`
-                  flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
-                  ${isActive
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-slate-600 hover:bg-background hover:text-dark"
-                  }
-                `}
-              >
-                <span className={isActive ? "text-white" : "text-slate-400"}>
-                  {item.icono}
-                </span>
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
-
         {/* Menú desplegable del usuario
             useRef + useEffect detectan clic fuera para cerrarlo */}
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuAbierto(!menuAbierto)}
-            className="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 text-dark text-sm font-medium hover:bg-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 text-dark text-sm font-medium hover:bg-background transition-colors"
           >
             {/* Avatar con inicial del paciente */}
             <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold">
@@ -138,7 +89,7 @@ export default function NavbarPaciente() {
           {menuAbierto && (
             <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-100 py-1 z-50">
 
-              {/* Info del paciente */}
+              {/* Info del paciente en la parte superior del menú */}
               <div className="px-4 py-3 border-b border-slate-100">
                 <p className="text-sm font-semibold text-dark">
                   {usuario?.nombre} {usuario?.apellido}
@@ -152,7 +103,7 @@ export default function NavbarPaciente() {
                   navigate("/paciente/perfil")
                   setMenuAbierto(false)
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-dark hover:bg-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-dark hover:bg-background transition-colors"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -160,13 +111,13 @@ export default function NavbarPaciente() {
                 Mi perfil
               </button>
 
-              {/* Opción: Cerrar sesión */}
+              {/* Opción: Cerrar sesión — abre el modal de confirmación */}
               <button
                 onClick={() => {
                   setMenuAbierto(false)
                   setModalCerrarSesion(true)
                 }}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -182,11 +133,13 @@ export default function NavbarPaciente() {
 
       {/* ===========================
           MODAL DE CONFIRMACIÓN DE CIERRE DE SESIÓN
+          Se muestra encima de todo cuando modalCerrarSesion = true.
           =========================== */}
       {modalCerrarSesion && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm mx-4">
 
+            {/* Ícono de advertencia */}
             <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -197,16 +150,18 @@ export default function NavbarPaciente() {
               ¿Cerrar sesión?
             </h3>
             <p className="text-slate-500 text-sm text-center mb-6">
-              Tu sesión se cerrará y tendrás que volver a iniciar sesión.
+              Tu sesión se cerrará y tendrás que volver a iniciar sesión para acceder al sistema.
             </p>
 
             <div className="flex gap-3">
+              {/* Cancelar — cierra el modal sin hacer nada */}
               <button
                 onClick={() => setModalCerrarSesion(false)}
                 className="flex-1 border border-slate-200 text-slate-600 py-2.5 rounded-xl hover:bg-slate-50 transition-colors font-medium text-sm"
               >
                 Cancelar
               </button>
+              {/* Confirmar — ejecuta logout y redirige */}
               <button
                 onClick={confirmarCerrarSesion}
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl transition-colors font-medium text-sm"
